@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpriteSpider 任务控制中心</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="titlebar">
+        <div class="titlebar-drag-region">SpriteSpider 任务控制</div>
+        <div class="titlebar-controls">
+            <button id="minimizeBtn" class="titlebar-button" aria-label="最小化">−</button>
+            <button id="maximizeRestoreBtn" class="titlebar-button" aria-label="最大化或还原">▢</button>
+            <button id="closeBtn" class="titlebar-button" aria-label="关闭">×</button>
+        </div>
+    </div>
+    <div id="app-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile">
+                    <div class="avatar"></div>
+                    <div class="user-meta">
+                        <span class="username">用户名</span>
+                        <span class="vip-status">VIP</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#" data-page="dashboard" class="nav-item active">仪表盘</a></li>
+                    <li><a href="#" data-page="ai-assistant" class="nav-item">AI 智能体</a></li>
+                    <li><a href="#" data-page="playwright-runner" class="nav-item">Playwright 运行器</a></li>
+                    <li><a href="#" data-page="tasks" class="nav-item">SpriteSpider 任务</a></li>
+                    <li><a href="#" data-page="output" class="nav-item">执行输出</a></li>
+                    <li><a href="#" data-page="history" class="nav-item">运行历史</a></li>
+                    <li><a href="#" data-page="settings" class="nav-item">设置</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <section class="main-content-area">
+            <div class="top-bar">
+                <div class="search-bar">
+                    <input type="text" placeholder="快速搜索...">
+                </div>
+                <div class="page-tabs"></div>
+                <p class="status-bar">状态： <span id="status">空闲</span></p>
+            </div>
+            <div id="page-container">
+                <div id="dashboard-page" class="page-content active">
+                    <header>
+                        <div>
+                            <p class="eyebrow">SpriteSpider 控制台</p>
+                            <h1>任务控制中心</h1>
+                            <p class="subtitle">在单一界面中启动 Playwright 测试、执行 SpriteSpider 任务并跟踪最新运行状态。</p>
+                        </div>
+                    </header>
+
+                    <section class="stats-grid">
+                        <div class="stat-card">
+                            <p>总运行次数</p>
+                            <h3 id="statTotalRuns">0</h3>
+                            <div class="stat-subcounts">
+                                <span id="statPlaywrightRuns">测试 0</span>
+                                <span id="statTaskRuns">任务 0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <p>成功</p>
+                            <h3 id="statSuccessRuns">0</h3>
+                            <span class="stat-positive">绿灯</span>
+                        </div>
+                        <div class="stat-card">
+                            <p>失败</p>
+                            <h3 id="statFailedRuns">0</h3>
+                            <span class="stat-negative">需要关注</span>
+                        </div>
+                        <div class="stat-card">
+                            <p>最新运行</p>
+                            <h3 id="statLastSummary">--</h3>
+                            <span id="statLastDuration">--</span>
+                        </div>
+                    </section>
+
+                    <section class="dashboard-sections">
+                        <div class="panel quick-actions-panel">
+                            <div class="panel-header">
+                                <div>
+                                    <p class="eyebrow">快捷控制</p>
+                                    <h3>常用操作入口</h3>
+                                </div>
+                            </div>
+                            <div class="quick-actions">
+                                <button type="button" class="quick-card" data-quick-target="playwright">
+                                    <span class="quick-title">快速运行测试</span>
+                                    <p>跳转到 Playwright 页面并准备常用 CLI 参数。</p>
+                                    <span class="quick-meta">前往运行器 →</span>
+                                </button>
+                                <button type="button" class="quick-card" data-quick-target="task">
+                                    <span class="quick-title">创建 SpriteSpider 任务</span>
+                                    <p>把经常使用的命令保存为快捷任务，一键执行。</p>
+                                    <span class="quick-meta">新增任务 →</span>
+                                </button>
+                                <button type="button" class="quick-card" data-quick-target="output">
+                                    <span class="quick-title">查看输出与报告</span>
+                                    <p>即时查看最新日志或跳到 Playwright 报告。</p>
+                                    <span class="quick-meta">打开输出面板 →</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="panel recent-activity-panel">
+                            <div class="recent-activity-header">
+                                <div>
+                                    <p class="eyebrow">最新动态</p>
+                                    <h3>最近 4 次运行</h3>
+                                </div>
+                                <button type="button" class="btn-secondary btn-ghost quick-card-link" data-quick-target="history">查看全部</button>
+                            </div>
+                            <ul id="recentActivityList" class="recent-activity-list"></ul>
+                            <p class="empty-state" id="recentActivityEmpty">还没有运行记录</p>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="ai-assistant-page" class="page-content hidden">
+                    <section class="panel ai-assistant-panel" data-span="full">
+                        <div class="panel-header">
+                            <div>
+                                <p class="eyebrow">SpriteSpider 智能助手</p>
+                                <h2>AI 智能体（GPT‑5.1）</h2>
+                                <p class="panel-desc">描述你想要自动化的操作，GPT‑5.1 会输出可执行的测试方案或命令。</p>
+                            </div>
+                            <span class="ai-status" id="aiStatusHint">等待指令</span>
+                        </div>
+                        <div class="ai-prompt-input">
+                            <textarea id="aiPromptInput" rows="4" placeholder="例如：为登录 + 支付流程生成冒烟测试方案，并告诉我如何在 SpriteSpider 中运行。"></textarea>
+                            <div class="ai-toolbar">
+                                <div class="ai-quick-prompts">
+                                    <button type="button" class="chip" data-ai-template="请列出验证用户注册流程的关键步骤，并提供 Playwright 命令。">注册流程</button>
+                                    <button type="button" class="chip" data-ai-template="为购物车与支付组合流程规划一个 5 步冒烟测试，并附带可执行命令。">购物车冒烟</button>
+                                    <button type="button" class="chip" data-ai-template="帮助我定位失败案例：tests/bing-search-ai-example.spec.ts，建议调试参数。">失败排查</button>
+                                </div>
+                                <div class="ai-actions">
+                                    <span class="ai-hint">按 Ctrl + Enter 快速发送</span>
+                                    <button type="button" id="generateAiSpecBtn" class="btn-secondary">生成 TS 用例</button>
+                                    <button type="button" id="clearAiBtn" class="btn-secondary btn-ghost">清空</button>
+                                    <button type="button" id="askAiBtn" class="btn-primary">询问 AI</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ai-response" id="aiResponseBox">
+                            <p class="ai-empty-state" id="aiEmptyState">AI 会在这里给出解决方案、推荐命令以及后续提示。</p>
+                            <pre id="aiResponseText" class="hidden"></pre>
+                            <div class="ai-file-actions hidden" id="aiFileActions">
+                                <button type="button" id="openAiFileBtn" class="btn-secondary">打开文件</button>
+                                <button type="button" id="copyAiFileBtn" class="btn-secondary btn-ghost">复制路径</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="playwright-runner-page" class="page-content hidden">
+                    <section class="panel runner-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Playwright 运行器</h2>
+                                <p class="panel-desc">选择测试文件、调节 CLI 参数，然后开始运行。</p>
+                            </div>
+                            <div class="header-actions">
+                                <button id="stopProcessBtn" class="btn-secondary btn-danger hidden">停止</button>
+                                <button id="runPlaywrightBtn" class="btn-primary">运行 Playwright</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="specSelect">测试文件</label>
+                            <div class="input-row">
+                                <select id="specSelect">
+                                    <option value="">整个测试套件</option>
+                                </select>
+                                <button id="refreshSpecsBtn" class="btn-secondary btn-ghost">刷新</button>
+                            </div>
+                            <div class="input-sub-row">
+                                <input type="text" id="specSearchInput" placeholder="输入关键字快速过滤测试文件">
+                                <span class="input-hint" id="specSearchSummary">尚未扫描到测试文件</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="projectSelect">项目 / 浏览器</label>
+                            <select id="projectSelect">
+                                <option value="all">全部可用的项目</option>
+                                <option value="chromium">Chromium</option>
+                                <option value="firefox">Firefox</option>
+                                <option value="webkit">WebKit</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="grepInput">Grep 过滤器</label>
+                            <input type="text" id="grepInput" placeholder="仅运行包含某些关键字的测试 (可选)">
+                        </div>
+                        <div class="input-group">
+                            <label>运行配置</label>
+                            <div class="toggle-row">
+                                <label><input type="checkbox" id="headedToggle"> 有头模式</label>
+                                <label><input type="checkbox" id="debugToggle"> 调试模式</label>
+                                <label><input type="checkbox" id="traceToggle"> 生成 Trace</label>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="extraArgs">额外 CLI 参数</label>
+                            <input type="text" id="extraArgs" placeholder="传入更多参数，使用空格分隔">
+                        </div>
+                    </section>
+                </div>
+
+                <div id="tasks-page" class="page-content hidden">
+                    <section class="panel tasks-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>SpriteSpider 任务</h2>
+                                <p class="panel-desc">把常用命令保存为可复用的任务，方便一键执行。</p>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="taskNameInput">任务名称</label>
+                            <input type="text" id="taskNameInput" placeholder="例如：更新依赖后回归测试">
+                        </div>
+                        <div class="input-group">
+                            <label for="taskCommandInput">执行命令</label>
+                            <input type="text" id="taskCommandInput" placeholder="命令，例如：npx playwright test">
+                            <button id="addTaskBtn" class="btn-secondary">添加任务</button>
+                        </div>
+                        <ul id="taskList" class="task-list"></ul>
+                        <p class="empty-state" id="taskEmpty">还没有任务。填写上方命令即可快速保存 SpriteSpider 作业。</p>
+                    </section>
+                </div>
+
+                <div id="output-page" class="page-content hidden">
+                    <section class="panel output-panel" data-span="full">
+                        <h2>执行输出</h2>
+                        <div class="output-container">
+                            <div class="output-tabs">
+                                <button class="tab-btn active" data-tab="output">标准输出</button>
+                                <button class="tab-btn" data-tab="error">错误输出</button>
+                            </div>
+                            <div id="outputContent" class="output-content">
+                                <pre id="outputText">等待运行...</pre>
+                            </div>
+                            <div id="errorContent" class="output-content hidden">
+                                <pre id="errorText">暂无错误</pre>
+                            </div>
+                        </div>
+                        <div class="output-actions">
+                            <button id="clearBtn" class="btn-secondary">清除</button>
+                            <button id="copyBtn" class="btn-secondary btn-ghost">复制当前标签</button>
+                            <button id="openReportBtn" class="btn-secondary btn-ghost">打开报告</button>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="history-page" class="page-content hidden">
+                    <section class="panel history-panel" data-span="full">
+                        <div class="panel-header">
+                            <div>
+                                <h2>运行历史</h2>
+                                <p class="panel-desc">查看之前的测试运行或 SpriteSpider 命令。</p>
+                            </div>
+                            <div class="history-toolbar">
+                                <input type="text" id="historySearchInput" placeholder="搜索名称 / 命令">
+                                <select id="historyTypeFilter">
+                                    <option value="all">全部类型</option>
+                                    <option value="playwright">Playwright</option>
+                                    <option value="task">任务</option>
+                                </select>
+                                <button id="clearHistoryBtn" class="btn-secondary btn-ghost">清除历史</button>
+                            </div>
+                        </div>
+                        <ul id="historyList" class="history-list"></ul>
+                        <p class="empty-state" id="historyEmpty">还没有运行记录</p>
+                    </section>
+                </div>
+
+                <div id="settings-page" class="page-content hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>AI 模型配置</h2>
+                                <p class="panel-desc">配置 Midscene AI 模型相关的环境变量。</p>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="openaiApiKeyInput">OPENAI_API_KEY</label>
+                            <input type="text" id="openaiApiKeyInput" placeholder="sk-your-key">
+                        </div>
+                        <div class="input-group">
+                            <label for="openaiBaseUrlInput">OPENAI_BASE_URL</label>
+                            <input type="text" id="openaiBaseUrlInput" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1">
+                        </div>
+                        <div class="input-group">
+                            <label for="midsceneModelNameInput">MIDSCENE_MODEL_NAME</label>
+                            <input type="text" id="midsceneModelNameInput" placeholder="qwen-vl-max-latest">
+                        </div>
+                        <div class="input-group">
+                            <label for="assistantModelSelect">AI 助手模型</label>
+                            <select id="assistantModelSelect">
+                                <option value="gpt-5.1">gpt-5.1</option>
+                                <option value="gpt-4.1">gpt-4.1</option>
+                                <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+                            </select>
+                            <span class="input-hint">默认使用 gpt-5.1，可根据账号可用模型调整。</span>
+                        </div>
+                        <div class="action-group" style="margin-top: 20px;">
+                            <button id="saveSettingsBtn" class="btn-primary">保存配置</button>
+                            <button id="loadSettingsBtn" class="btn-secondary">加载当前配置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="screenshot-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-button" id="close-screenshot-modal">&times;</span>
+            <div class="modal-body">
+                <button id="prev-screenshot-btn" class="modal-nav-btn">&lt;</button>
+                <img id="screenshot-display" src="" alt="步骤截图">
+                <button id="next-screenshot-btn" class="modal-nav-btn">&gt;</button>
+            </div>
+            <div id="screenshot-caption" class="modal-caption"></div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

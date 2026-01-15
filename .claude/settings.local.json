@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run electron:*)",
+      "Bash(npm install:*)",
+      "Bash(npx electron .)",
+      "Bash(taskkill:*)",
+      "Bash(powershell -Command \"Get-Process | Where-Object {$_Path -like ''*electron*''} | Select-Object Id, ProcessName, Path\")",
+      "Bash(node -e:*)",
+      "Bash(C:Users31313DocumentsGitHubSpriteSpidernode_moduleselectrondistelectron.exe .)",
+      "Bash(cmd /c \"node_modules\\\\electron\\\\dist\\\\electron.exe .\")",
+      "Bash(cmd /c \"npm run electron\")",
+      "Bash(cmd /c \"start /b node_modules\\\\.bin\\\\electron .\")"
+    ]
+  }
+}
